@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var loadedTabs: Set<AppTab> = [.home]
     @State private var homePath: [Route] = []
     @State private var lecturesPath: [Route] = []
+    @State private var videosPath: [Route] = []
     @State private var resourcesPath: [Route] = []
     @State private var communityPath: [Route] = []
     @State private var accountPath: [Route] = []
@@ -28,6 +29,12 @@ struct ContentView: View {
             .tag(AppTab.lectures)
             .tabItem {
                 Label("Lectures", systemImage: "text.below.photo.fill")
+            }
+
+            tabRoot(for: .videos)
+            .tag(AppTab.videos)
+            .tabItem {
+                Label("Videos", systemImage: "play.rectangle.fill")
             }
 
             tabRoot(for: .resources)
@@ -71,6 +78,11 @@ struct ContentView: View {
                     LecturesScreen(navigate: navigate)
                         .navigationDestination(for: Route.self, destination: destinationView)
                 }
+            case .videos:
+                NavigationStack(path: $videosPath) {
+                    VideoListScreen(openVideo: { navigate(.video(slug: $0)) })
+                        .navigationDestination(for: Route.self, destination: destinationView)
+                }
             case .resources:
                 NavigationStack(path: $resourcesPath) {
                     ResourcesScreen()
@@ -105,6 +117,16 @@ struct ContentView: View {
             NewsScreen()
         case .about:
             AboutScreen()
+        case .videos:
+            VideoListScreen(openVideo: { navigate(.video(slug: $0)) })
+        case .video(let slug):
+            if let video = VideoLibrary.video(with: slug) {
+                VideoDetailScreen(video: video, openVideo: { navigate(.video(slug: $0)) })
+            } else if let fallback = VideoLibrary.videos.first {
+                VideoDetailScreen(video: fallback, openVideo: { navigate(.video(slug: $0)) })
+            } else {
+                VideoListScreen(openVideo: { navigate(.video(slug: $0)) })
+            }
         case .login:
             LoginScreen()
         case .signup:
@@ -140,6 +162,8 @@ struct ContentView: View {
             homePath.append(route)
         case .lectures:
             lecturesPath.append(route)
+        case .videos:
+            videosPath.append(route)
         case .resources:
             resourcesPath.append(route)
         case .community:
@@ -153,6 +177,8 @@ struct ContentView: View {
         switch route {
         case .basicSciences, .module, .chapter, .anatomyHub, .surgeryHub, .pharmacologyHub:
             return .lectures
+        case .videos, .video:
+            return .videos
         case .resources:
             return .resources
         case .community:
@@ -175,19 +201,25 @@ private struct HomeScreen: View {
 
     private var filteredFeaturePanels: [FeaturePanel] {
         OMSHubData.featurePanels.filter { panel in
-            searchText.isEmpty || "\(panel.title) \(panel.description) \(panel.keywords)".localizedCaseInsensitiveContains(searchText)
+            searchText.isEmpty
+                || "\(panel.title) \(panel.description) \(panel.keywords)"
+                    .localizedCaseInsensitiveContains(searchText)
         }
     }
 
     private var filteredNewsItems: [NewsItem] {
         OMSHubData.newsItems.filter { item in
-            searchText.isEmpty || "\(item.category) \(item.title)".localizedCaseInsensitiveContains(searchText)
+            searchText.isEmpty
+                || "\(item.category) \(item.title)"
+                    .localizedCaseInsensitiveContains(searchText)
         }
     }
 
     private var filteredModules: [LearningModule] {
         OMSHubData.basicScienceModules.filter { module in
-            searchText.isEmpty || "\(module.title) \(module.category.title)".localizedCaseInsensitiveContains(searchText)
+            searchText.isEmpty
+                || "\(module.title) \(module.category.title)"
+                    .localizedCaseInsensitiveContains(searchText)
         }
     }
 
@@ -228,7 +260,10 @@ private struct HomeScreen: View {
                         .font(.system(size: 40, weight: .bold))
                         .foregroundStyle(.primary)
 
-                    Text("A centralized evidence-based hub for residents and surgeons. Facilitating clinical mastery through shared inquiry and advanced surgical principles.")
+                    Text(
+                        "A centralized evidence-based hub for residents and surgeons. "
+                            + "Facilitating clinical mastery through shared inquiry and advanced surgical principles."
+                    )
                         .font(.system(size: 19))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -300,7 +335,10 @@ private struct HomeScreen: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(18)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(
+                        Color(.secondarySystemBackground),
+                        in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    )
                 }
                 .buttonStyle(.plain)
             }
@@ -337,7 +375,10 @@ private struct HomeScreen: View {
                         Spacer()
                     }
                     .padding(14)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(
+                        Color(.secondarySystemBackground),
+                        in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    )
                 }
                 .buttonStyle(.plain)
             }
@@ -391,8 +432,11 @@ private struct LecturesScreen: View {
 
     private var filteredCategories: [LectureCategory] {
         OMSHubData.lectureCategories.filter { category in
-            let matchesQuery = query.isEmpty || "\(category.title) \(category.subtitle) \(category.keywords)".localizedCaseInsensitiveContains(query)
-            let matchesFilter = activeFilter == "All" || category.keywords.localizedCaseInsensitiveContains(activeFilter)
+            let matchesQuery = query.isEmpty
+                || "\(category.title) \(category.subtitle) \(category.keywords)"
+                    .localizedCaseInsensitiveContains(query)
+            let matchesFilter = activeFilter == "All"
+                || category.keywords.localizedCaseInsensitiveContains(activeFilter)
             return matchesQuery && matchesFilter
         }
     }
@@ -531,7 +575,14 @@ private struct LectureCategoryScreen: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 17)
                                 .background(
-                                    LinearGradient(colors: [Color(red: 0.08, green: 0.29, blue: 0.95), Color(red: 0.12, green: 0.55, blue: 0.98)], startPoint: .leading, endPoint: .trailing),
+                                    LinearGradient(
+                                        colors: [
+                                            Color(red: 0.08, green: 0.29, blue: 0.95),
+                                            Color(red: 0.12, green: 0.55, blue: 0.98)
+                                        ],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    ),
                                     in: RoundedRectangle(cornerRadius: 18, style: .continuous)
                                 )
                         }
@@ -560,10 +611,14 @@ private struct LectureCategoryScreen: View {
                                         .foregroundStyle(.white.opacity(selectedFilter == filter ? 0.98 : 0.78))
                                         .padding(.horizontal, 18)
                                         .padding(.vertical, 12)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                                .fill(selectedFilter == filter ? Color.blue.opacity(0.34) : Color.white.opacity(0.08))
-                                        )
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .fill(
+                                                selectedFilter == filter
+                                                    ? Color.blue.opacity(0.34)
+                                                    : Color.white.opacity(0.08)
+                                            )
+                                    )
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -609,7 +664,9 @@ private struct BasicSciencesScreen: View {
     private var filteredModules: [LearningModule] {
         OMSHubData.basicScienceModules.filter { module in
             let matchesFilter = selectedFilter == .all || module.category == selectedFilter
-            let matchesSearch = searchText.isEmpty || "\(module.title) \(module.subtitle)".localizedCaseInsensitiveContains(searchText)
+            let matchesSearch = searchText.isEmpty
+                || "\(module.title) \(module.subtitle)"
+                    .localizedCaseInsensitiveContains(searchText)
             return matchesFilter && matchesSearch
         }
     }
@@ -846,7 +903,9 @@ private struct ResourcesScreen: View {
     private var filteredCards: [ResourceCard] {
         OMSHubData.resourceCards.filter { card in
             let matchesTab = activeTab == "All" || card.category == activeTab
-            let matchesQuery = query.isEmpty || "\(card.title) \(card.subtitle) \(card.category) \(card.team) \(card.tags.joined(separator: " "))".localizedCaseInsensitiveContains(query)
+            let matchesQuery = query.isEmpty
+                || "\(card.title) \(card.subtitle) \(card.category) \(card.team) \(card.tags.joined(separator: " "))"
+                    .localizedCaseInsensitiveContains(query)
             return matchesTab && matchesQuery
         }
     }
@@ -857,7 +916,10 @@ private struct ResourcesScreen: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Research Hub")
                         .font(.system(size: 38, weight: .bold))
-                    Text("Access datasets, protocols, literature, projects, and tools to drive innovation in OMFS research.")
+                    Text(
+                        "Access datasets, protocols, literature, projects, and tools to drive innovation "
+                            + "in OMFS research."
+                    )
                         .font(.system(size: 18))
                         .foregroundStyle(.secondary)
                 }
@@ -990,7 +1052,9 @@ private struct PlateletDisordersChapterScreen: View {
     let relatedChapters: [Chapter]
     let navigate: (Route) -> Void
 
-    private let notebookURL = URL(string: "https://notebooklm.google.com/notebook/43730331-6044-4ce1-8791-0b0dcd280a60")!
+    private let notebookURL = URL(
+        string: "https://notebooklm.google.com/notebook/43730331-6044-4ce1-8791-0b0dcd280a60"
+    )!
 
     private let objectives = [
         "Differentiate platelet adhesion, activation, and aggregation with receptor-level precision.",
@@ -1000,8 +1064,10 @@ private struct PlateletDisordersChapterScreen: View {
 
     private let mechanismSteps = [
         "Adhesion begins when GPIb-IX-V binds von Willebrand factor on exposed subendothelium under high shear.",
-        "Activation is amplified by ADP, thromboxane A2, and thrombin, which drive calcium signaling, shape change, and granule release.",
-        "Aggregation is the final common pathway: activated alpha-IIb beta-3 binds fibrinogen and von Willebrand factor to bridge adjacent platelets."
+        "Activation is amplified by ADP, thromboxane A2, and thrombin, which drive calcium signaling, shape change, "
+            + "and granule release.",
+        "Aggregation is the final common pathway: activated alpha-IIb beta-3 binds fibrinogen and von Willebrand factor "
+            + "to bridge adjacent platelets."
     ]
 
     private let laboratoryLogic = [
@@ -2403,6 +2469,7 @@ private struct AccountLinkStyle: ButtonStyle {
 private enum AppTab {
     case home
     case lectures
+    case videos
     case resources
     case community
     case account
@@ -2414,6 +2481,8 @@ private enum Route: Hashable {
     case chapter(module: LearningModule, chapter: Chapter, index: Int)
     case news
     case about
+    case videos
+    case video(slug: String)
     case login
     case signup
     case account

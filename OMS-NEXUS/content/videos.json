@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "airway-setup",
+    "title": "Airway Setup for Maxillofacial Surgery",
+    "description": "A concise walkthrough of airway preparation, positioning, monitoring, and team readiness before the case begins.",
+    "tags": ["airway", "anesthesia", "setup", "pre-op"],
+    "duration": "08:24",
+    "videoURL": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+  },
+  {
+    "slug": "trauma-assessment",
+    "title": "Trauma Assessment and Triage",
+    "description": "Review a structured approach to trauma evaluation, imaging priorities, and escalation decisions in acute OMFS care.",
+    "tags": ["trauma", "triage", "assessment", "imaging"],
+    "duration": "10:05",
+    "videoURL": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+  },
+  {
+    "slug": "platelet-disorders",
+    "title": "Platelet Disorders Review",
+    "description": "A high-yield board-style review of primary hemostasis, platelet testing patterns, and common diagnostic pitfalls.",
+    "tags": ["hematology", "bleeding", "platelets", "diagnosis"],
+    "duration": "06:42",
+    "videoURL": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"
+  },
+  {
+    "slug": "wound-healing",
+    "title": "Wound Healing in Surgery",
+    "description": "Cover the phases of healing, the common causes of delayed recovery, and the practical points that matter after surgery.",
+    "tags": ["wound healing", "post-op", "recovery", "surgery"],
+    "duration": "09:18",
+    "videoURL": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+  },
+  {
+    "slug": "imaging-basics",
+    "title": "Imaging Basics for Surgical Planning",
+    "description": "A short guide to using imaging to support diagnosis, operative planning, and follow-up in maxillofacial care.",
+    "tags": ["imaging", "planning", "cbct", "diagnostics"],
+    "duration": "07:31",
+    "videoURL": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+  }
+]
